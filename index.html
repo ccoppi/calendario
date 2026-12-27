@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calcolatore di Date</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --soft: #f1f5f9;
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #181b21;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --border: #2a2f3a;
+        --accent: #3b82f6;
+        --accent-hover: #60a5fa;
+        --soft: #222630;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 24px 16px 48px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      text-align: center;
+      padding: 4px 0 6px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.08rem;
+      font-weight: 650;
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    input[type="date"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.98rem;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: transparent;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .result {
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+    }
+
+    .result-main {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .result-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+
+    .inline-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -6px;
+      margin-bottom: 10px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Calcolatore di Date</h1>
+      <p id="oggi-label"></p>
+    </header>
+
+    <!-- Sezione 1: Quanto manca / Differenza tra date -->
+    <section class="card">
+      <h2>Quanto manca a una data</h2>
+      <div class="row">
+        <div>
+          <label for="diff-start">Data di partenza</label>
+          <input type="date" id="diff-start">
+        </div>
+        <div>
+          <label for="diff-end">Data di arrivo</label>
+          <input type="date" id="diff-end">
+        </div>
+      </div>
+
+      <div class="inline-actions">
+        <button type="button" class="link-btn" id="btn-swap">Inverti date</button>
+      </div>
+
+      <div class="chips">
+        <button type="button" class="chip" data-target="end-month">Fine mese</button>
+        <button type="button" class="chip" data-target="end-year">Fine anno</button>
+        <button type="button" class="chip" data-target="new-year">Capodanno</button>
+      </div>
+
+      <div class="result" id="diff-result">
+        <div class="result-main" id="diff-main">—</div>
+        <div class="result-sub" id="diff-sub"></div>
+      </div>
+    </section>
+
+    <!-- Sezione 2: Che giorno cade -->
+    <section class="card">
+      <h2>Che giorno cade</h2>
+      <div class="row">
+        <div>
+          <label for="add-start">Data di partenza</label>
+          <input type="date" id="add-start">
+        </div>
+        <div>
+          <label for="add-op">Operazione</label>
+          <select id="add-op">
+            <option value="1">Aggiungi (+)</option>
+            <option value="-1">Sottrai (-)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="add-days">Numero di giorni</label>
+          <input type="number" id="add-days" min="0" value="30" inputmode="numeric">
+        </div>
+        <div>
+          <label for="add-mode">Tipo di giorni</label>
+          <select id="add-mode">
+            <option value="calendar">Giorni di calendario</option>
+            <option value="work">Solo lavorativi (lun–ven)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="chips">
+        <button type="button" class="chip" data-days="7">7</button>
+        <button type="button" class="chip" data-days="15">15</button>
+        <button type="button" class="chip" data-days="30">30</button>
+        <button type="button" class="chip" data-days="45">45</button>
+        <button type="button" class="chip" data-days="60">60</button>
+        <button type="button" class="chip" data-days="90">90</button>
+        <button type="button" class="chip" data-days="180">180</button>
+        <button type="button" class="chip" data-days="365">365</button>
+      </div>
+
+      <div class="result" id="add-result">
+        <div class="result-main" id="add-main">—</div>
+        <div class="result-sub" id="add-sub"></div>
+      </div>
+    </section>
+
+    <footer>
+      100% locale nel browser · Nessun dato inviato
+    </footer>
+  </main>
+
+  <script>
+    const MS_PER_DAY = 86400000;
+    const fmtFull = new Intl.DateTimeFormat("it-IT", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC"
+    });
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function todayUTC() {
+      const now = new Date();
+      return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    }
+
+    function toInputValue(date) {
+      const y = date.getUTCFullYear();
+      const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(date.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseInputDate(val) {
+      if (!val) return null;
+      const [y, m, d] = val.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function getWeekNumber(date) {
+      const temp = new Date(date.getTime());
+      const dayNum = temp.getUTCDay() || 7;
+      temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+      return Math.ceil((((temp - yearStart) / MS_PER_DAY) + 1) / 7);
+    }
+
+    function getDayOfYear(date) {
+      const start = new Date(Date.UTC(date.getUTCFullYear(), 0, 0));
+      return Math.floor((date - start) / MS_PER_DAY);
+    }
+
+    function countWorkdays(start, end) {
+      const forward = end >= start;
+      let d1 = forward ? new Date(start.getTime()) : new Date(end.getTime());
+      const d2 = forward ? end : start;
+      let count = 0;
+
+      while (d1 < d2) {
+        d1.setUTCDate(d1.getUTCDate() + 1);
+        const day = d1.getUTCDay();
+        if (day !== 0 && day !== 6) count++;
+      }
+      return count;
+    }
+
+    function diffMonthsDays(start, end) {
+      let a = new Date(start.getTime());
+      let b = new Date(end.getTime());
+      if (a > b) [a, b] = [b, a];
+
+      let years = b.getUTCFullYear() - a.getUTCFullYear();
+      let months = b.getUTCMonth() - a.getUTCMonth();
+      let days = b.getUTCDate() - a.getUTCDate();
+
+      if (days < 0) {
+        months--;
+        const prevMonth = new Date(Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), 0));
+        days += prevMonth.getUTCDate();
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      const parts = [];
+      if (years > 0) parts.push(`${years} ${years === 1 ? "anno" : "anni"}`);
+      if (months > 0) parts.push(`${months} ${months === 1 ? "mese" : "mesi"}`);
+      if (days > 0 || parts.length === 0) parts.push(`${days} ${days === 1 ? "giorno" : "giorni"}`);
+      return parts.join(", ");
+    }
+
+    // Elementi
+    const diffStart = document.getElementById("diff-start");
+    const diffEnd = document.getElementById("diff-end");
+    const diffMain = document.getElementById("diff-main");
+    const diffSub = document.getElementById("diff-sub");
+
+    const addStart = document.getElementById("add-start");
+    const addOp = document.getElementById("add-op");
+    const addDays = document.getElementById("add-days");
+    const addMode = document.getElementById("add-mode");
+    const addMain = document.getElementById("add-main");
+    const addSub = document.getElementById("add-sub");
+
+    function updateDiff() {
+      const d1 = parseInputDate(diffStart.value);
+      const d2 = parseInputDate(diffEnd.value);
+      if (!d1 || !d2) {
+        diffMain.textContent = "Inserisci entrambe le date";
+        diffSub.textContent = "";
+        return;
+      }
+
+      const total = Math.round((d2 - d1) / MS_PER_DAY);
+      const absTotal = Math.abs(total);
+
+      if (total === 0) {
+        diffMain.textContent = "È lo stesso giorno";
+        diffSub.textContent = "";
+        return;
+      }
+
+      const prefix = total > 0 ? "Mancano" : "Sono passati";
+      const labelDay = absTotal === 1 ? "giorno" : "giorni";
+      diffMain.textContent = `${prefix} ${absTotal.toLocaleString("it-IT")} ${labelDay}`;
+
+      const weeks = Math.floor(absTotal / 7);
+      const remDays = absTotal % 7;
+      const workdays = countWorkdays(d1, d2);
+      const breakdown = diffMonthsDays(d1, d2);
+
+      diffSub.innerHTML = `
+        <span><strong>${weeks}</strong> sett. e <strong>${remDays}</strong> gg</span>
+        <span><strong>${workdays}</strong> lavorativi (lun–ven)</span>
+        <span>${breakdown}</span>
+      `;
+    }
+
+    function updateAdd() {
+      const start = parseInputDate(addStart.value);
+      const amount = parseInt(addDays.value, 10);
+      const sign = parseInt(addOp.value, 10);
+      const mode = addMode.value;
+
+      if (!start || isNaN(amount) || amount < 0) {
+        addMain.textContent = "Inserisci data e giorni validi";
+        addSub.textContent = "";
+        return;
+      }
+
+      const result = new Date(start.getTime());
+
+      if (mode === "calendar") {
+        result.setUTCDate(result.getUTCDate() + sign * amount);
+      } else {
+        let added = 0;
+        while (added < amount) {
+          result.setUTCDate(result.getUTCDate() + sign);
+          const day = result.getUTCDay();
+          if (day !== 0 && day !== 6) added++;
+        }
+      }
+
+      addMain.textContent = capitalize(fmtFull.format(result));
+      const week = getWeekNumber(result);
+      const dayOfYear = getDayOfYear(result);
+      addSub.innerHTML = `
+        <span>Settimana <strong>${week}</strong> dell'anno</span>
+        <span>Giorno <strong>${dayOfYear}</strong> dell'anno</span>
+      `;
+    }
+
+    // Inizializzazione
+    const today = todayUTC();
+    document.getElementById("oggi-label").textContent = `Oggi è ${fmtFull.format(today)}`;
+
+    diffStart.value = toInputValue(today);
+    const nextNewYear = new Date(Date.UTC(today.getUTCFullYear() + 1, 0, 1));
+    diffEnd.value = toInputValue(nextNewYear);
+
+    addStart.value = toInputValue(today);
+
+    // Eventi
+    [diffStart, diffEnd].forEach(el => el.addEventListener("input", updateDiff));
+    [addStart, addOp, addDays, addMode].forEach(el => el.addEventListener("input", updateAdd));
+
+    document.getElementById("btn-swap").addEventListener("click", () => {
+      const tmp = diffStart.value;
+      diffStart.value = diffEnd.value;
+      diffEnd.value = tmp;
+      updateDiff();
+    });
+
+    document.querySelectorAll("[data-target]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.target;
+        const y = today.getUTCFullYear();
+        const m = today.getUTCMonth();
+        if (t === "end-month") {
+          diffEnd.value = toInputValue(new Date(Date.UTC(y, m + 1, 0)));
+        } else if (t === "end-year") {
+          diffEnd.value = toInputValue(new Date(Date.UTC(y, 11, 31)));
+        } else if (t === "new-year") {
+          diffEnd.value = toInputValue(new Date(Date.UTC(y + 1, 0, 1)));
+        }
+        updateDiff();
+      });
+    });
+
+    document.querySelectorAll("[data-days]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        addDays.value = btn.dataset.days;
+        updateAdd();
+      });
+    });
+
+    updateDiff();
+    updateAdd();
+  </script>
+</body>
+</html>
