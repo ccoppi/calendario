@@ -128,8 +128,9 @@
       width: 100%;
       min-width: 0;
       max-width: 100%;
-      height: 46px;
-      padding: 0 12px;
+      min-height: 46px;
+      padding: 11px 12px;
+      line-height: 1.25;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--bg);
@@ -142,9 +143,22 @@
       text-align-last: center;
     }
 
+    input[type="date"] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 46px;
+      padding: 0 12px;
+    }
+
     input[type="date"]::-webkit-date-and-time-value {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      margin: 0;
       text-align: center;
-      min-height: 1.2em;
     }
 
     input:focus,
